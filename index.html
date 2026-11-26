@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Subspace Club</title>
+<meta name="description" content="A linear algebra game: check subspaces at the door, then crack the vault with linear combinations.">
+<meta name="theme-color" content="#1d3aa8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%231d3aa8'/%3E%3Cpath d='M20 75 L72 28' stroke='%23f2b632' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='74' cy='26' r='11' fill='%23f2b632'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#e6eaf0;--dot:#cdd5e2;--ink:#14161f;--card:#fbfcfe;--blue:#1d3aa8;--onblue:#f4f6ff;--gold:#f2b632;--red:#d1342c;--green:#17835a;--gl:#c8d1e0;--mute:#4d5670;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#10131c;--dot:#1b2030;--ink:#eef1fa;--card:#1a2030;--blue:#4a68e8;--onblue:#0e1220;--red:#ff6a5f;--green:#3fd39a;--gl:#2a3350;--mute:#a4aec9;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#10131c;--dot:#1b2030;--ink:#eef1fa;--card:#1a2030;--blue:#4a68e8;--onblue:#0e1220;--red:#ff6a5f;--green:#3fd39a;--gl:#2a3350;--mute:#a4aec9;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--paper);background-image:radial-gradient(var(--dot) 1.4px,transparent 1.6px);background-size:14px 14px;color:var(--ink);font:500 17px/1.5 Archivo,system-ui,sans-serif;overflow-x:hidden}
+#app{max-width:820px;margin:0 auto;padding:14px 14px 40px}
+h1,h2,h3,.slab{font-family:'Alfa Slab One',Georgia,serif;font-weight:400;margin:0;line-height:1.05}
+.card{background:var(--card);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);border-radius:4px;padding:18px;margin:18px 0;position:relative}
+.deal{animation:rise .5s cubic-bezier(.2,.8,.3,1) both}
+.shake{animation:shake .4s}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--blue);color:var(--onblue);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:8px 14px;border-radius:4px;font-weight:700;flex-wrap:wrap}
+.hud .slab{font-size:1.1rem}.hearts{color:var(--gold);letter-spacing:3px;font-size:1.2rem}
+.bump{display:inline-block;animation:bump .4s}
+.tabs{display:flex;gap:10px;margin:0 0 12px}.tabs .btn{padding:6px 14px;font-size:.9rem;box-shadow:3px 3px 0 var(--ink)}
+.tick{overflow:hidden;border:3px solid var(--ink);background:var(--gold);color:#14161f;margin:12px 0 0;font:400 .95rem 'Alfa Slab One',Georgia,serif;white-space:nowrap}
+.tick span{display:inline-block;padding:3px 0;animation:tick 22s linear infinite}
+.hero{background:var(--blue);color:var(--onblue);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:28px 22px;margin:6px 0 14px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.6rem,12vw,4.8rem);position:relative}.hero p{max-width:34ch;margin:12px 0 0;font-size:1.15rem;position:relative}
+.deco{position:absolute;right:-10px;top:-10px;width:55%;height:120%;opacity:.5}
+.deco line{stroke:var(--gold);stroke-width:3;stroke-linecap:round;animation:drift 5s ease-in-out infinite alternate}.deco line:nth-child(2){animation-delay:-1.5s;stroke:var(--onblue)}.deco line:nth-child(3){animation-delay:-3s}
+.tests{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:10px 0}
+.tests div{border:3px solid var(--ink);padding:10px 12px;border-radius:4px}
+.tests b{display:block;font-family:'Alfa Slab One',Georgia,serif;font-weight:400;color:var(--blue);font-size:1.05rem}
+.btn{font:700 1rem Archivo,system-ui,sans-serif;background:var(--gold);color:#14161f;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:11px 18px;border-radius:4px;cursor:pointer;transition:transform .08s,box-shadow .08s}
+.btn:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}.btn:active:not(:disabled){transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}.btn.in{background:var(--green);color:#fff}.btn.out{background:var(--red);color:#fff}.btn.alt{background:var(--card);color:var(--ink)}
+.btn:focus-visible,input:focus-visible,#z:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 0}
+.ticket{display:grid;grid-template-columns:84px 1fr;padding:0;overflow:hidden}
+.stub{background:var(--gold);color:#14161f;border-right:3px dashed var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Alfa Slab One',Georgia,serif;font-size:2.2rem}.stub small{font:700 .75rem Archivo,sans-serif}
+.body{padding:18px 18px 20px}.rule{font-family:'Alfa Slab One',Georgia,serif;font-size:clamp(1.4rem,6vw,2.1rem);margin:6px 0 4px;overflow-wrap:anywhere}
+.stamp{position:absolute;right:10px;top:10px;transform:rotate(-11deg);border:4px solid;padding:0 12px;font-family:'Alfa Slab One',Georgia,serif;font-size:1.5rem;background:var(--card);animation:slam .28s ease-out}
+.stamp.g{color:var(--green)}.stamp.r{color:var(--red)}
+.dots{display:flex;gap:8px}.dots i{width:14px;height:14px;border:3px solid var(--ink);border-radius:50%;background:var(--card);transition:background .3s}.dots i.d{background:var(--ink)}
+.fb{margin-top:14px;padding:10px 14px;border-left:8px solid;background:var(--paper);font-weight:700;animation:rise .3s both}.fb.ok{border-color:var(--green)}.fb.no{border-color:var(--red)}.fb.tip{border-color:var(--blue)}
+.mute{color:var(--mute)}.shop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:3px dashed var(--ink);padding:10px 12px;margin-top:14px;border-radius:4px}
+.shop .btn{padding:6px 12px;font-size:.9rem;box-shadow:3px 3px 0 var(--ink)}
+svg.plot{display:block;width:100%;max-width:680px;margin:10px auto 0;border:3px solid var(--ink);background:var(--card)}
+.star{animation:pulse 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.eq{font-family:'Alfa Slab One',Georgia,serif;font-size:1.05rem;text-align:center;margin:12px 0;overflow-wrap:anywhere}
+.ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.ins label{font-weight:700;display:block}.ins input{width:100%;font:700 1.2rem Archivo,sans-serif;padding:10px;border:3px solid var(--ink);border-radius:4px;background:var(--card);color:var(--ink);margin-top:4px}
+.big{font-size:clamp(2rem,9vw,3.4rem);margin-bottom:8px}
+.ex{border-left:6px solid var(--gold);padding:2px 14px;margin:10px 0}
+.foot{margin-top:30px;text-align:center;color:var(--mute);font-size:.9rem}#z{opacity:.22;cursor:pointer;background:none;border:0;color:inherit;font:inherit;padding:4px}#z:hover{opacity:.9}
+.cf{position:fixed;width:10px;height:14px;z-index:9;pointer-events:none}
+#dev{position:fixed;left:8px;bottom:8px;z-index:20;font:600 13px system-ui,sans-serif}#dev .p{background:#111;color:#0f0;padding:8px;border-radius:6px;margin-bottom:6px;display:flex;flex-direction:column;gap:5px}#dev button{font:inherit;padding:4px 8px}
+@keyframes rise{from{opacity:0;transform:translateY(18px) rotate(1.4deg)}to{opacity:1;transform:none}}
+@keyframes slam{from{transform:scale(2.6) rotate(-11deg);opacity:0}to{transform:rotate(-11deg);opacity:1}}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes bump{50%{transform:scale(1.5)}}@keyframes pulse{50%{transform:scale(1.2) rotate(8deg)}}
+@keyframes tick{to{transform:translateX(-50%)}}@keyframes drift{to{transform:translate(-14px,10px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="dev"></div>
+<script>
+var rnd=function(a,b){return a+Math.floor(Math.random()*(b-a+1))},pick=function(a){return a[rnd(0,a.length-1)]};
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=b;b=a%b;a=t}return a}
+function fmtN(x){for(var q=1;q<=12;q++){var p=Math.round(x*q);if(Math.abs(x*q-p)<1e-9)return (p<0?'−':'')+Math.abs(p)+(q>1?'/'+q:'')}return ''+(+x.toFixed(3))}
+function vec(v){return '('+fmtN(v[0])+', '+fmtN(v[1])+')'}
+function ax(c,v){var a=Math.abs(c);return (c<0?'−':'')+(a===1?'':a)+v}
+function eq(a,b,r,op){var s='';if(a)s=ax(a,'x');if(b)s+=s?(b>0?' + ':' − ')+ax(Math.abs(b),'y'):ax(b,'y');return s+' '+op+' '+fmtN(r)}
+function parse(s){s=String(s).replace(/−/g,'-').replace(/\s/g,'');if(!s)return 0;var m=s.match(/^(-?[\d.]+)\/(-?[\d.]+)$/);var v=m?(+m[1])/(+m[2]):Number(s);return isFinite(v)?v:NaN}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(0,i),t=a[i];a[i]=a[j];a[j]=t}return a}
+var RS={zero:'It is missing the zero vector',add:'It is not closed under addition',scale:'It is not closed under scaling'};
+function real(v,param){return {t:param?'(x, y) = t·'+vec(v):eq(v[1],-v[0],0,'='),v:v}}
+var FIX=[{t:'xy = 0',f:'add',d:'(1, 0) and (0, 1) are in, but their sum (1, 1) has xy = 1.'},{t:'y = x²',f:'add',d:'(1, 1) and (2, 4) are in, but the sum (3, 5) has 3² = 9, not 5.'},{t:'|x| = |y|',f:'add',d:'(1, 1) and (1, −1) are in, but the sum (2, 0) has |2| ≠ |0|.'},{t:'x² + y² ≤ 1',f:'add',d:'(1, 0) is in, but (1, 0) + (1, 0) = (2, 0) has 4 > 1.'},{t:'x and y are whole numbers',f:'scale',d:'(1, 1) is in, but ½·(1, 1) = (½, ½) is not.'},{t:'x ≥ 0 and y ≥ 0',f:'scale',d:'(1, 1) is in, but −1·(1, 1) = (−1, −1) is not.'}];
+function shifted(){var a,b;do{a=rnd(-4,4);b=rnd(-4,4)}while(!a&&!b);var c=pick([1,2,3,4,-1,-2,-3]);return {t:eq(a,b,c,'='),f:'zero',d:'(0, 0) would need 0 = '+fmtN(c)+', which is false.'}}
+function half(){var a,b;do{a=rnd(-4,4);b=rnd(-4,4)}while(!a&&!b);var m=a?[a>0?1:-1,0]:[0,b>0?1:-1];return {t:eq(a,b,0,'≥'),f:'scale',d:vec(m)+' is in the set, but −1·'+vec(m)+' = '+vec([-m[0],-m[1]])+' is not.'}}
+function gen(li){
+var M=Math.min(2+Math.floor(li/2),5),n=4+(li>=3)+(li>=7),dep=li%3===2,v1,v2,g;
+do{v1=[rnd(-M,M),rnd(-M,M)]}while(!v1[0]&&!v1[1]);var d=gcd(v1[0],v1[1]);v1=[v1[0]/d,v1[1]/d];
+if(dep){var k=pick([2,3,-1,-2]);v2=[v1[0]*k,v1[1]*k]}else{do{v2=[rnd(-M,M),rnd(-M,M)]}while(v1[0]*v2[1]-v1[1]*v2[0]===0);d=gcd(v2[0],v2[1]);v2=[v2[0]/d,v2[1]/d]}
+g=[real(v1,0),real(v2,dep||Math.random()<.5)];var seen={};
+while(g.length<n){var f=pick([0,1,2]);f=f===0?pick(FIX):f===1?shifted():half();if(!seen[f.t]){seen[f.t]=1;g.push(f)}}
+shuffle(g);var t=g.filter(function(x){return x.v}).map(function(x){return x.v}),T,sol=null;
+if(dep){do{T=[rnd(-8,8),rnd(-8,8)]}while(t[0][0]*T[1]-t[0][1]*T[0]===0)}
+else{var a,b,dn=function(){return rnd(-5-Math.floor(li/2),5+Math.floor(li/2))/pick([1,1,2,3])};do{a=dn();b=dn()}while(!a||!b);sol=[a,b];T=[a*t[0][0]+b*t[1][0],a*t[0][1]+b*t[1][1]]}
+return {g:g,t:t,T:T,r:!dep,sol:sol}}
+function bonusLv(){return {g:shuffle([{t:'only the point (0, 0)',v:[0,0]},{t:'y = 0',v:[1,0]},{t:'x² + y² = 1',f:'zero',d:'(0, 0) would need 0 = 1, which is false.'},{t:'x > 0',f:'zero',d:'(0, 0) fails 0 > 0, and −1·(1, 0) leaves the set too.'}]),t:null,T:[0,0],r:true,sol:[0,0],bonus:1}}
+var S={scr:'how',started:false,li:0,lives:3,coins:0,step:0,fb:null,ask:false,xr:false,c:[0,0],dc:[0,0],in:['',''],wrong:0,msg:null,zoom:1,back:'door',fresh:true,bonus:false};
+var app=document.getElementById('app'),FL=10;
+function best(c){try{var b=+localStorage.getItem('sc-best')||0;if(c>b){localStorage.setItem('sc-best',c);return c}return b}catch(e){return c}}
+function tools(){var L=S.L;return L.g.filter(function(x){return x.v})}
+function lose(){S.lives--}
+function hud(){return '<div class="hud"><span class="slab">'+(S.bonus?'Secret basement':'Floor '+(S.li+1)+' of '+FL)+'</span><span class="hearts" aria-label="'+S.lives+' lives">'+'♥'.repeat(S.lives)+'♡'.repeat(Math.max(0,3-S.lives))+'</span><span id="co" class="bump">'+S.coins+' coins</span></div>'}
+function tabs(){return '<div class="tabs"><button class="btn alt" id="tp">Play</button><button class="btn alt" id="th">How to play</button></div>'}
+function foot(){return '<div class="tick" aria-hidden="true"><span>MEMBERS ONLY ✦ ZERO VECTOR GETS IN FREE ✦ CLOSED UNDER ADDITION ✦ CLOSED UNDER SCALING ✦ MEMBERS ONLY ✦ ZERO VECTOR GETS IN FREE ✦ CLOSED UNDER ADDITION ✦ CLOSED UNDER SCALING ✦ </span></div><div class="foot">Made for a linear algebra course. <button id="z" aria-label="a faint dot">(0, 0)</button></div>'}
+function go(n){S.scr=n;render()}
+function start(){S.started=true;S.li=0;S.L=gen(0);S.step=0;S.fresh=true;go('door')}
+function render(){
+var h;if(S.scr==='how')h=how();else if(S.scr==='door')h=door();else if(S.scr==='heist')h=heistHTML();else if(S.scr==='over')h='<div class="card deal"><h1 class="big" style="color:var(--red)">Busted</h1><p>You ran out of lives on floor '+(S.li+1)+'. One counterexample is enough to throw a set out, so check each guest against all three tests.</p><div class="row"><button class="btn" id="re">Retry this floor</button></div></div>';
+else h='<div class="hero deal"><h1>Vault open</h1><p>All '+FL+' floors cleared with '+S.coins+' coins and '+S.lives+' lives left. Best run on this device: '+best(S.coins)+' coins.</p></div><div class="card deal"><p>Every floor was random, so a new run is a new club. Somewhere in the building there is also a door nobody mentions.</p><div class="row"><button class="btn" id="ag">Play again</button></div></div>';
+app.innerHTML=tabs()+h+foot();S.fresh=false;wire();devUI()}
+function how(){return (S.started?'':'<div class="hero deal"><h1>Subspace Club</h1><p>Check the guest list at the door. Then use what you let in to crack the vault.</p><svg class="deco" viewBox="0 0 100 100" aria-hidden="true"><line x1="10" y1="80" x2="80" y2="20"/><line x1="20" y1="90" x2="90" y2="60"/><line x1="40" y1="95" x2="60" y2="10"/></svg></div>')+
+'<div class="card deal"><h2 style="font-size:1.5rem">What is going on</h2><p>Every guest at the door is a <b>set of vectors</b> inside the vector space ℝ² (all points (x, y) of the plane). The club only admits <b>vector subspaces</b>: sets that are themselves vector spaces under the same addition and scaling. Because they sit inside ℝ², the abelian group rules and distributivity are inherited for free, so three checks are enough:</p><div class="tests"><div><b>Zero</b>It contains (0, 0).</div><div><b>Add</b>Add two members, stay inside.</div><div><b>Scale</b>Multiply a member by any number, stay inside.</div></div></div>'+
+'<div class="card deal"><h2 style="font-size:1.5rem">At the door</h2><div class="ex"><b>y = 2x</b>: contains (0, 0) ✓. (1, 2) + (2, 4) = (3, 6) ✓. 5·(1, 2) = (5, 10) ✓. <b>Let in</b>, and you receive the tool vector (1, 2).</div><div class="ex"><b>y = x + 1</b>: (0, 0) would need 0 = 1 ✗. <b>Reject</b>, and name the failed test: zero.</div><p>Wrong verdict or wrong reason costs a life. Right answers earn coins.</p></div>'+
+'<div class="card deal"><h2 style="font-size:1.5rem">In the vault</h2><p>Your tools are the vectors from the real subspaces you admitted. Type any multipliers a and b, as whole numbers, decimals or fractions like <b>3/2</b> or <b>−0.75</b>, so that a·v₁ + b·v₂ lands on the ★.</p><div class="ex">Tools (1, 2) and (0, 1), treasure (3, 5): a = 3 and b = −1, since 3·(1, 2) + (−1)·(0, 1) = (3, 5).</div><p>Some vaults are impossible: if both tools lie on one line, their span is only that line. Then press <b>No way in</b>. The graph rescales itself, and the dashed lines show where each tool can reach.</p></div>'+
+'<div class="card deal"><h2 style="font-size:1.5rem">Coins and the shop</h2><p>Spend coins at the shop bar: <b>X-ray</b> (3) shows whether the current guest is real, <b>Hint</b> (4) fills in the first multiplier in the vault, and <b>Heart</b> (8) adds a life, up to 5. Everything is random each time.</p><p class="mute">One more thing: there is a secret in this building. Hint: it lives in every subspace.</p><div class="row"><button class="btn" id="go">'+(S.started?'Back to the game':'Open the doors')+'</button></div></div>'}
+function shop(c){var b=function(k,l,p,ok){return '<button class="btn alt" data-b="'+k+'"'+(S.coins>=p&&ok?'':' disabled')+'>'+l+' · '+p+'</button>'};
+return '<div class="shop"><span class="slab">Shop</span>'+b('xr','X-ray',3,c==='door'&&!S.fb&&!S.xr)+b('hint','Hint',4,c==='heist')+b('life','Heart',8,S.lives<5)+'</div>'}
+function door(){var L=S.L,n=L.g.length,r=L.g[S.step],f=S.fb;
+var dots='<div class="dots" aria-hidden="true">'+L.g.map(function(_,i){return '<i class="'+(i<S.step||(f&&i===S.step)?'d':'')+'"></i>'}).join('')+'</div>';
+var x='<div class="card ticket'+(S.fresh?' deal':'')+'"><div class="stub"><small>GUEST</small>'+(S.step+1)+'<small>OF '+n+'</small></div><div class="body">'+dots+'<p class="mute" style="margin:10px 0 0">All vectors (x, y) with</p><div class="rule">'+r.t+'</div>';
+if(f)x+='<div class="stamp '+(f.stamp==='ADMITTED'?'g':'r')+'">'+f.stamp+'</div><div class="fb '+(f.ok?'ok':'no')+'">'+f.text+'</div><div class="row"><button class="btn" id="nx">'+(S.step===n-1?'To the vault':'Next guest')+'</button></div>';
+else if(S.ask)x+='<p style="font-weight:700">Which test does it fail?</p><div class="row">'+['zero','add','scale'].map(function(k){return '<button class="btn alt" data-r="'+k+'">'+RS[k].replace('It is ','').replace('It ','')+'</button>'}).join('')+'</div>';
+else x+='<div class="row"><button class="btn in" id="yes">Let in</button><button class="btn out" id="no">Reject</button></div>';
+if(S.xr&&!f)x+='<div class="fb tip">X-ray: '+(r.v?'this set passes all three tests.':RS[r.f]+'.')+'</div>';
+return hud()+x+'</div></div>'+shop('door')}
+function nextFloor(){if(S.bonus){Object.assign(S,JSON.parse(S.stash));S.bonus=false;confetti();return render()}
+S.li++;if(S.li>=FL){confetti();return go('end')}S.step=0;S.fb=null;S.ask=false;S.xr=false;S.L=gen(S.li);S.fresh=true;go('door')}
+function enterVault(){S.c=[0,0];S.dc=[0,0];S.in=['',''];S.zoom=1;S.wrong=0;S.msg=null;S.fresh=true;go('heist')}
+function wire(){var q=function(i){return document.getElementById(i)},L=S.L,r=L&&L.g[S.step];
+q('tp').onclick=function(){if(!S.started)start();else if(S.scr==='how')go(S.back);else go(S.scr)};
+q('th').onclick=function(){if(S.scr!=='how'){S.back=S.scr}go('how')};
+if(q('go'))q('go').onclick=function(){if(!S.started)start();else go(S.back)};
+if(q('re'))q('re').onclick=function(){S.lives=3;S.step=0;S.fb=null;S.ask=false;S.xr=false;S.L=S.bonus?bonusLv():gen(S.li);S.fresh=true;go('door')};
+if(q('ag'))q('ag').onclick=function(){S.coins=0;S.lives=3;start()};
+if(q('z'))q('z').onclick=secret;
+document.querySelectorAll('[data-b]').forEach(function(b){b.onclick=function(){buy(b.getAttribute('data-b'))}});
+if(S.scr==='door'){
+if(q('yes'))q('yes').onclick=function(){if(r.v){S.coins++;S.fb={ok:1,stamp:'ADMITTED',text:'Correct. It has zero, and adding or scaling members never leaves it. Your tool vector is '+vec(r.v)+'.'}}else{lose();S.fb={ok:0,stamp:'ADMITTED',text:'Fake. '+RS[r.f]+': '+r.d};shk()}render()};
+if(q('no'))q('no').onclick=function(){if(r.v){lose();S.fb={ok:0,stamp:'REJECTED',text:'That was a real subspace. It passes all three tests, so you turned away a tool vector.'};shk()}else S.ask=true;render()};
+document.querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(){S.ask=false;if(b.getAttribute('data-r')===r.f){S.coins+=2;S.fb={ok:1,stamp:'REJECTED',text:'Caught. '+r.d}}else{lose();S.fb={ok:0,stamp:'REJECTED',text:'Right to reject, wrong reason. '+RS[r.f]+': '+r.d};shk()}render()}});
+if(q('nx'))q('nx').onclick=function(){S.fb=null;S.xr=false;if(S.lives<=0)return go('over');S.step++;S.fresh=true;if(S.step>=L.g.length)enterVault();else render()}}
+if(S.scr==='heist')heistWire()}
+function shk(){setTimeout(function(){var c=document.querySelector('.card');if(c){c.classList.remove('deal');c.classList.add('shake')}},0)}
+function buy(k){var cost={xr:3,hint:4,life:8}[k];if(S.coins<cost)return;S.coins-=cost;
+if(k==='xr')S.xr=true;if(k==='life')S.lives=Math.min(5,S.lives+1);
+if(k==='hint'){var L=S.L;S.msg=L.r?{ok:2,t:'Hint: a = '+fmtN(L.sol[0])+'. Now find b.'}:{ok:2,t:'Hint: look at the two dashed lines. Do they point in different directions?'};if(L.r)S.in[0]=fmtN(L.sol[0])}
+render()}
+function secret(){if(S.bonus)return;S.stash=JSON.stringify({scr:S.scr,L:S.L,step:S.step,fb:S.fb,ask:S.ask,xr:S.xr,c:S.c,dc:S.dc,in:S.in,wrong:S.wrong,msg:S.msg,zoom:S.zoom,back:S.back,started:S.started,fresh:false});
+if(!S.found)S.coins+=10;S.found=true;S.bonus=true;S.L=bonusLv();S.step=0;S.fb=null;S.ask=false;S.xr=false;S.fresh=true;confetti();go('door')}
+function Pc(c){var t=tools().map(function(x){return x.v});return [c[0]*t[0][0]+c[1]*t[1][0],c[0]*t[0][1]+c[1]*t[1][1]]}
+function heistHTML(){var t=tools(),L=S.L;
+return hud()+'<div class="card'+(S.fresh?' deal':'')+'"><h2 style="font-size:1.5rem">The vault</h2><p>The ★ is at <b>'+vec(L.T)+'</b>. Tools: v₁ = <b>'+vec(t[0].v)+'</b> from “'+t[0].t+'”, v₂ = <b>'+vec(t[1].v)+'</b> from “'+t[1].t+'”.</p><div id="plot"></div><div class="row"><button class="btn alt" id="zi">Zoom in</button><button class="btn alt" id="zo">Zoom out</button></div><div class="eq" id="eq"></div>'+
+'<div class="ins"><label>a, the multiplier of v₁<input id="i0" inputmode="decimal" autocomplete="off" placeholder="e.g. 3/2" value="'+S.in[0]+'"></label><label>b, the multiplier of v₂<input id="i1" inputmode="decimal" autocomplete="off" placeholder="e.g. −0.75" value="'+S.in[1]+'"></label></div>'+
+'<div class="fb '+(S.msg?(S.msg.ok===1?'ok':S.msg.ok===2?'tip':'no'):'')+'" id="msg" style="display:'+(S.msg?'block':'none')+'">'+(S.msg?S.msg.t:'')+'</div>'+
+'<div class="row" id="acts"><button class="btn" id="crack">Crack it</button><button class="btn alt" id="nw">No way in</button></div></div>'+shop('heist')}
+function plot(){var pl=document.getElementById('plot');if(!pl)return;var t=tools().map(function(x){return x.v}),L=S.L,p=Pc(S.c),d=S.dc,a=[d[0]*t[0][0],d[0]*t[0][1]],q=[d[0]*t[0][0]+d[1]*t[1][0],d[0]*t[0][1]+d[1]*t[1][1]];
+var m=Math.max(Math.abs(L.T[0]),Math.abs(L.T[1]),Math.abs(p[0]),Math.abs(p[1]),2),sc=[3,4,6,8,10,12,16,20,25,30,40,50,60,80,100,150,200,300,500,1000,1e4,1e5,1e6],R=1.3*m;
+for(var i=0;i<sc.length;i++)if(sc[i]>=R){R=sc[i];break}R*=S.zoom;
+var st=[1,2,5,10,20,50,100,200,500,1000,2000,5000,1e4,2e4,5e4,1e5,2e5,5e5,1e6].filter(function(x){return R/x<=10})[0]||1,s='',k,K=Math.floor(R/st),fs=R/24,H='paint-order="stroke" stroke="var(--card)" stroke-width="'+R/60+'"';
+for(k=-K;k<=K;k++){if(!k)continue;s+='<line x1="'+k*st+'" y1="'+-R+'" x2="'+k*st+'" y2="'+R+'" stroke="var(--gl)" stroke-width="'+R/200+'"/><line x1="'+-R+'" y1="'+k*st+'" x2="'+R+'" y2="'+k*st+'" stroke="var(--gl)" stroke-width="'+R/200+'"/><text x="'+k*st+'" y="'+fs*1.1+'" font-size="'+fs+'" text-anchor="middle" fill="var(--mute)" '+H+'>'+fmtN(k*st)+'</text><text x="'+fs*.3+'" y="'+(-k*st+fs*.35)+'" font-size="'+fs+'" fill="var(--mute)" '+H+'>'+fmtN(k*st)+'</text>'}
+s+='<line x1="'+-R+'" y1="0" x2="'+R+'" y2="0" stroke="var(--ink)" stroke-width="'+R/110+'"/><line x1="0" y1="'+-R+'" x2="0" y2="'+R+'" stroke="var(--ink)" stroke-width="'+R/110+'"/>';
+[['var(--blue)',t[0]],['var(--gold)',t[1]]].forEach(function(z){var v=z[1],l=Math.hypot(v[0],v[1])||1,e=4*R/l;if(l>0&&(v[0]||v[1]))s+='<line x1="'+-v[0]*e+'" y1="'+v[1]*e+'" x2="'+v[0]*e+'" y2="'+-v[1]*e+'" stroke="'+z[0]+'" stroke-width="'+R/150+'" stroke-dasharray="'+R/30+' '+R/40+'" opacity=".55"/>'});
+s+='<line x1="0" y1="0" x2="'+a[0]+'" y2="'+-a[1]+'" stroke="var(--blue)" stroke-width="'+R/55+'" stroke-linecap="round"/><line x1="'+a[0]+'" y1="'+-a[1]+'" x2="'+q[0]+'" y2="'+-q[1]+'" stroke="var(--gold)" stroke-width="'+R/55+'" stroke-linecap="round"/>';
+s+='<circle cx="'+q[0]+'" cy="'+-q[1]+'" r="'+R/45+'" fill="var(--gold)" stroke="var(--ink)" stroke-width="'+R/120+'"/><text class="star" x="'+L.T[0]+'" y="'+(-L.T[1]+R/28)+'" text-anchor="middle" font-size="'+R/8+'" fill="var(--red)" stroke="var(--ink)" stroke-width="'+R/300+'">★</text>';
+pl.innerHTML='<svg class="plot" viewBox="'+-R+' '+-R+' '+2*R+' '+2*R+'" role="img" aria-label="Grid with your point and the treasure star">'+s+'</svg>';
+var c=S.c,e=document.getElementById('eq');e.textContent=(isNaN(c[0])||isNaN(c[1]))?'Enter numbers like 2, −0.5 or 3/4':fmtN(c[0])+'·'+vec(t[0])+' + '+fmtN(c[1])+'·'+vec(t[1])+' = '+vec(p)}
+var raf;function tween(){cancelAnimationFrame(raf);var f=S.dc.slice(),to=[isNaN(S.c[0])?0:S.c[0],isNaN(S.c[1])?0:S.c[1]],t0=performance.now();(function fr(n){var k=Math.min(1,(n-t0)/350),e=1-Math.pow(1-k,3);S.dc=[f[0]+(to[0]-f[0])*e,f[1]+(to[1]-f[1])*e];plot();if(k<1)raf=requestAnimationFrame(fr)})(t0)}
+function heistWire(){var q=function(i){return document.getElementById(i)},L=S.L,t=tools();
+S.c=[parse(S.in[0]),parse(S.in[1])];S.dc=[isNaN(S.c[0])?0:S.c[0],isNaN(S.c[1])?0:S.c[1]];plot();
+[0,1].forEach(function(i){q('i'+i).oninput=function(e){S.in[i]=e.target.value;S.c=[parse(S.in[0]),parse(S.in[1])];tween()}});
+[0,1].forEach(function(i){q('i'+i).onkeydown=function(e){if(e.key==='Enter'&&q('crack'))q('crack').click()}});
+q('zi').onclick=function(){S.zoom/=1.5;plot()};q('zo').onclick=function(){S.zoom*=1.5;plot()};
+function say(ok,x){S.msg={ok:ok,t:x};var m=q('msg');m.className='fb '+(ok?'ok':'no');m.style.display='block';m.textContent=x}
+function win(pts,x){S.coins+=pts;confetti();say(1,x);q('co').textContent=S.coins+' coins';q('acts').innerHTML='<button class="btn" id="nf">'+(S.bonus?'Back upstairs':S.li===FL-1?'Open the vault':'Next floor')+'</button>';q('nf').onclick=nextFloor}
+q('crack').onclick=function(){var p=Pc(S.c);if(isNaN(S.c[0])||isNaN(S.c[1]))return say(0,'Enter numbers first, like 2, −0.5 or 3/4.');
+if(L.r&&Math.abs(p[0]-L.T[0])<1e-6&&Math.abs(p[1]-L.T[1])<1e-6)win(S.bonus?10:Math.max(1,3-S.wrong),S.bonus?'Cracked! a = 0 and b = 0 works, the trivial solution. But so does any a with b = 0, because the zero vector is one of your tools. A non-trivial combination that gives 0 means the tools are dependent, and a set containing 0 is always dependent.':'Cracked. '+fmtN(S.c[0])+'·'+vec(t[0].v)+' + '+fmtN(S.c[1])+'·'+vec(t[1].v)+' lands exactly on '+vec(L.T)+'.');
+else{S.wrong++;shk();say(0,'You landed on '+vec(p)+(L.r?', not '+vec(L.T)+'. Adjust a and b.':'. '+(S.wrong>1?'Look at the dashed lines: can any combination leave them?':'Not there. Try again.')))}};
+q('nw').onclick=function(){if(!L.r)win(3,'Right. Both tools point along one line, so every combination stays on it. The span is just a line, and the treasure is off it.');
+else{lose();if(S.lives<=0)return go('over');shk();say(0,'It is reachable. Your tools are independent, so a·v₁ + b·v₂ can hit any point of the plane. That costs a life.');document.querySelector('.hearts').textContent='♥'.repeat(S.lives)+'♡'.repeat(Math.max(0,3-S.lives))}}}
+function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;var cs=['#f2b632','#d1342c','#1d3aa8','#17835a'];for(var i=0;i<46;i++){var e=document.createElement('i');e.className='cf';e.style.cssText='left:'+rnd(30,70)+'vw;top:40vh;background:'+pick(cs);document.body.appendChild(e);var a=Math.random()*6.28,d=rnd(120,320);e.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:'translate('+Math.cos(a)*d+'px,'+(Math.sin(a)*d+200)+'px) rotate('+rnd(180,720)+'deg)',opacity:0}],{duration:rnd(900,1500),easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=(function(el){return function(){el.remove()}})(e)}}
+function devUI(){}
+render();
+</script>
+</body>
+</html>
